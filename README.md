@@ -8,10 +8,10 @@ StockFlow merupakan aplikasi pengelolaan inventaris berbasis web yang dikembangk
 
 | Anggota | Nama | NIM | Modul |
 |---|---|---|---|
-| A | [Nama kamu] | [NIM kamu] | Barang Keluar |
-| B | [Nama anggota] | [NIM] | Barang Masuk |
-| R | [Nama anggota] | [NIM] | Data Barang |
-| Z | [Nama anggota] | [NIM] | Supplier |
+| A | Angelina Sastra Guna | [NIM kamu] | Barang Keluar |
+| B | Sharon Rebecca Wijaya | 42530060 | Barang Masuk |
+| R | Rachel Sydney Tauran | 42530063 | Data Barang |
+| Z | Zebaoth Havy | 42530016 | Supplier |
 
 ## Teknologi yang Digunakan
 
