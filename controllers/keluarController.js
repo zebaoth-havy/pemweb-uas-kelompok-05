@@ -41,11 +41,12 @@ exports.index = async (req, res) => {
     try {
         const transaksi = await Keluar.getAll();
 
-        res.render('barang-keluar/index', {
-            transaksi,
-            success: req.query.success || null,
-            error: req.query.error || null
-        });
+       res.render('barang-keluar/index', {
+    title: 'Data Barang Keluar',
+    transaksi,
+    success: req.query.success || null,
+    error: req.query.error || null
+});
     } catch (error) {
         console.error(error);
         res.status(500).send('Gagal mengambil data barang keluar.');
@@ -57,7 +58,7 @@ exports.createForm = async (req, res) => {
     try {
         const barang = await Keluar.getBarang();
 
-        res.render('barang-keluar/form', {
+        res.render('barang-keluar/tambah', {
             title: 'Tambah Barang Keluar',
             transaksi: {},
             barang,
@@ -104,7 +105,7 @@ exports.editForm = async (req, res) => {
 
         const barang = await Keluar.getBarang();
 
-        res.render('barang-keluar/form', {
+        res.render('barang-keluar/edit', {
             title: 'Edit Barang Keluar',
             transaksi,
             barang,
@@ -143,7 +144,7 @@ exports.update = async (req, res) => {
 // DELETE
 exports.destroy = async (req, res) => {
     try {
-        await Keluar.deleteData(req.params.id);
+        await Keluar.delete(req.params.id);
 
         res.redirect('/barang-keluar?success=' +
             encodeURIComponent('Data barang keluar berhasil dihapus.'));
