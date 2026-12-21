@@ -188,7 +188,7 @@
                                 }) %>
                             </td>
 
-                            <td><%= item.kode %></td>
+                            <td><%= item.kode_barang %></td>
 
                             <td><%= item.nama_barang %></td>
 
@@ -211,11 +211,10 @@
                                         Edit
                                     </a>
 
-                                    <form
-                                        action="/barang-masuk/<%= item.id %>/delete"
-                                        method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini? Stok barang juga akan disesuaikan.');">
-
+                                  <form
+                                    action="/barang-masuk/<%= item.id %>/delete"
+                                    method="POST"
+                                    onsubmit="return confirm('Apakah kamu yakin ingin menghapus transaksi barang masuk ini?')">
                                         <button
                                             type="submit"
                                             class="btn btn-delete">
@@ -236,6 +235,8 @@
             </a>
         </p>
 
-    </div>
+        </div>
+
+    <script src="/js/barang-masuk.js" defer></script>
 </body>
 </html>

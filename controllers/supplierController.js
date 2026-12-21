@@ -1,163 +1,144 @@
 
-const Supplier = require('../models/supplierModel');
+const supplierModel = require('../models/supplierModel');
 
-const supplierController = {
+// Menampilkan daftar supplier
+const index = async (req, res) => {
+    try {
+        const suppliers = await supplierModel.getAll();
 
-    // Menampilkan daftar supplier
-    index: async (req, res) => {
-        try {
-            const supplier = await Supplier.getAll();
-
-            res.render('supplier/index', {
-                title: 'Data Supplier',
-                supplier,
-                success: req.query.success,
-                error: req.query.error
-            });
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).send('Gagal mengambil data supplier.');
-        }
-    },
-
-    // Menampilkan form tambah supplier
-    createForm: (req, res) => {
-        res.render('supplier/form', {
-            title: 'Tambah Supplier',
-            supplier: null,
-            error: null
+        res.render('supplier/index', {
+            title: 'Data Supplier',
+            suppliers,
+            message: req.query.message || null,
+            error: req.query.error || null
         });
-    },
-
-    // Menyimpan supplier baru
-    store: async (req, res) => {
-        try {
-            const { nama, telepon, email, alamat } = req.body;
-
-            if (!nama || !telepon || !email || !alamat) {
-                return res.status(400).render('supplier/form', {
-                    title: 'Tambah Supplier',
-                    supplier: req.body,
-                    error: 'Semua field wajib diisi.'
-                });
-            }
-
-            await Supplier.create({
-                nama: nama.trim(),
-                telepon: telepon.trim(),
-                email: email.trim(),
-                alamat: alamat.trim()
-            });
-
-            res.redirect('/supplier?success=Supplier berhasil ditambahkan');
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).send('Gagal menyimpan supplier.');
-        }
-    },
-
-    // Menampilkan form edit supplier
-    editForm: async (req, res) => {
-        try {
-            const id = Number(req.params.id);
-
-            if (!Number.isSafeInteger(id) || id < 1) {
-                return res.status(400).send('ID supplier tidak valid.');
-            }
-
-            const supplier = await Supplier.getById(id);
-
-            if (!supplier) {
-                return res.status(404).send('Supplier tidak ditemukan.');
-            }
-
-            res.render('supplier/form', {
-                title: 'Edit Supplier',
-                supplier,
-                error: null
-            });
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).send('Gagal membuka data supplier.');
-        }
-    },
-
-    // Memperbarui supplier
-    update: async (req, res) => {
-        try {
-            const id = Number(req.params.id);
-
-            if (!Number.isSafeInteger(id) || id < 1) {
-                return res.status(400).send('ID supplier tidak valid.');
-            }
-
-            const existing = await Supplier.getById(id);
-
-            if (!existing) {
-                return res.status(404).send('Supplier tidak ditemukan.');
-            }
-
-            const { nama, telepon, email, alamat } = req.body;
-
-            if (!nama || !telepon || !email || !alamat) {
-                return res.status(400).render('supplier/form', {
-                    title: 'Edit Supplier',
-                    supplier: { ...req.body, id },
-                    error: 'Semua field wajib diisi.'
-                });
-            }
-
-            await Supplier.update(id, {
-                nama: nama.trim(),
-                telepon: telepon.trim(),
-                email: email.trim(),
-                alamat: alamat.trim()
-            });
-
-            res.redirect('/supplier?success=Supplier berhasil diperbarui');
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).send('Gagal memperbarui supplier.');
-        }
-    },
-
-    // Menghapus supplier
-    destroy: async (req, res) => {
-        try {
-            const id = Number(req.params.id);
-
-            if (!Number.isSafeInteger(id) || id < 1) {
-                return res.redirect('/supplier?error=ID supplier tidak valid');
-            }
-
-            const supplier = await Supplier.getById(id);
-
-            if (!supplier) {
-                return res.redirect('/supplier?error=Supplier tidak ditemukan');
-            }
-
-            const isUsed = await Supplier.isUsed(id);
-
-            if (isUsed) {
-                return res.redirect(
-                    '/supplier?error=Supplier masih digunakan oleh barang'
-                );
-            }
-
-            await Supplier.remove(id);
-
-            res.redirect('/supplier?success=Supplier berhasil dihapus');
-
-        } catch (error) {
-            console.error(error);
-            res.redirect('/supplier?error=Gagal menghapus supplier');
-        }
+    } catch (error) {
+        console.error('Gagal mengambil data supplier:', error);
+        res.status(500).send('Gagal memuat data supplier.');
     }
-
 };
 
-module.exports = supplierController;
+// Menampilkan form tambah supplier
+const createForm = (req, res) => {
+    res.render('supplier/form', {
+        title: 'Tambah Supplier',
+        supplier: {},
+        errors: []
+    });
+};
+
+// Menyimpan supplier baru
+const store = async (req, res) => {
+    try {
+        const { nama, telepon, email, alamat } = req.body;
+
+        if (!nama || !telepon || !email || !alamat) {
+            return res.status(400).render('supplier/form', {
+                title: 'Tambah Supplier',
+                supplier: req.body,
+                errors: ['Semua data supplier wajib diisi.']
+            });
+        }
+
+        await supplierModel.create({
+            nama,
+            telepon,
+            email,
+            alamat
+        });
+
+        res.redirect('/supplier?message=Supplier berhasil ditambahkan');
+    } catch (error) {
+        console.error('Gagal menambahkan supplier:', error);
+        res.status(500).send('Gagal menyimpan supplier.');
+    }
+};
+
+// Menampilkan form edit supplier
+const editForm = async (req, res) => {
+    try {
+        const supplier = await supplierModel.getById(req.params.id);
+
+        if (!supplier) {
+            return res.status(404).send('Supplier tidak ditemukan.');
+        }
+
+        res.render('supplier/form', {
+            title: 'Edit Supplier',
+            supplier,
+            errors: []
+        });
+    } catch (error) {
+        console.error('Gagal mengambil supplier:', error);
+        res.status(500).send('Gagal memuat form edit supplier.');
+    }
+};
+
+// Memperbarui supplier
+const update = async (req, res) => {
+    try {
+        const { nama, telepon, email, alamat } = req.body;
+        const id = req.params.id;
+
+        if (!nama || !telepon || !email || !alamat) {
+            return res.status(400).render('supplier/form', {
+                title: 'Edit Supplier',
+                supplier: { ...req.body, id },
+                errors: ['Semua data supplier wajib diisi.']
+            });
+        }
+
+        const supplier = await supplierModel.getById(id);
+
+        if (!supplier) {
+            return res.status(404).send('Supplier tidak ditemukan.');
+        }
+
+        await supplierModel.update(id, {
+            nama,
+            telepon,
+            email,
+            alamat
+        });
+
+        res.redirect('/supplier?message=Supplier berhasil diperbarui');
+    } catch (error) {
+        console.error('Gagal memperbarui supplier:', error);
+        res.status(500).send('Gagal memperbarui supplier.');
+    }
+};
+
+// Menghapus supplier
+const destroy = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const supplier = await supplierModel.getById(id);
+
+        if (!supplier) {
+            return res.status(404).send('Supplier tidak ditemukan.');
+        }
+
+        const used = await supplierModel.isUsed(id);
+        if (used) {
+            return res.redirect(
+                '/supplier?error=Supplier masih digunakan oleh data barang'
+            );
+        }
+
+        await supplierModel.remove(id);
+
+        res.redirect('/supplier?message=Supplier berhasil dihapus');
+    } catch (error) {
+        console.error('Gagal menghapus supplier:', error);
+        res.status(500).send('Gagal menghapus supplier.');
+    }
+};
+
+module.exports = {
+    index,
+    createForm,
+    store,
+    editForm,
+    update,
+    destroy
+};
