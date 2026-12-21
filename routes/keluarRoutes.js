@@ -1,20 +1,20 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
-const keluarController = require('../controllers/keluarController');
+const keluarController = require("../controllers/keluarController");
 
 // READ
-router.get('/', keluarController.index);
+router.get("/", keluarController.index);
 
 // CREATE
-router.get('/tambah', keluarController.createForm);
-router.post('/tambah', keluarController.store);
+router.get("/tambah", keluarController.createForm);
+router.post("/tambah", keluarController.store);
 
 // UPDATE
-router.get('/:id/edit', keluarController.editForm);
-router.post('/:id/edit', keluarController.update);
+router.get("/:id/edit", keluarController.editForm);
+router.post("/:id/edit", keluarController.update);
 
 // DELETE
-router.post('/:id/delete', keluarController.destroy);
+router.post("/:id/hapus", keluarController.destroy);
 
 module.exports = router;
