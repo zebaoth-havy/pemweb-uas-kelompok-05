@@ -704,4 +704,54 @@ td {
 .welcome-illustration {
     flex-shrink: 0;
 }
+/* VALIDASI FORM */
+.input-valid {
+    border: 2px solid #16a34a !important;
+}
+
+.input-invalid {
+    border: 2px solid #dc2626 !important;
+}
+
+.field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: -15px;
+    margin-bottom: 15px;
+}
+
+/* TOAST NOTIFICATION */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    padding: 14px 20px;
+    border-radius: 8px;
+    color: white;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px #0002;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast.success {
+    background: #16a34a;
+}
+
+.toast.error {
+    background: #dc2626;
+}
 }

@@ -122,6 +122,97 @@
             padding: 35px;
             color: #94a3b8;
         }
+        /* TOAST NOTIFICATION */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: 8px;
+            color: white;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px #0002;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: #16a34a;
+        }
+
+        .toast.error {
+            background: #dc2626;
+        }
+
+        /* CUSTOM MODAL */
+        .custom-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .custom-modal.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px #0003;
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+        }
+
+        .modal-box p {
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-actions button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .modal-cancel {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .modal-confirm {
+            background: #dc2626;
+            color: white;
+        }
     </style>
 </head>
 
@@ -214,13 +305,14 @@
                                   <form
                                     action="/barang-masuk/<%= item.id %>/delete"
                                     method="POST"
-                                    onsubmit="return confirm('Apakah kamu yakin ingin menghapus transaksi barang masuk ini?')">
-                                        <button
-                                            type="submit"
-                                            class="btn btn-delete">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    data-delete-form>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-delete">
+                                        Hapus
+                                    </button>
+                                </form>
+                
                                 </div>
                             </td>
                         </tr>

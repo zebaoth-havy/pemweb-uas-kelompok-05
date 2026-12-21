@@ -125,7 +125,11 @@
                 </div>
             <% } %>
 
-            <form action="<%= action %>" method="POST">
+            <form
+                action="<%= action %>"
+                method="POST"
+                data-barang-masuk-form
+                novalidate>
 
                 <label for="barang_id">Pilih Barang</label>
 
