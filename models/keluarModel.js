@@ -1,26 +1,49 @@
-
 const { db } = require('../config/db');
 
 const Keluar = {
-    // Mengambil semua data barang keluar
-    async getAll() {
-        const [rows] = await db.query(`
-            SELECT 
+    // Mengambil semua data dan melakukan pencarian
+    async getAll(q = '') {
+        const keyword = `%${q}%`;
+
+        const [rows] = await db.execute(`
+            SELECT
                 bk.*,
                 b.nama AS nama_barang,
                 b.kode AS kode_barang,
                 b.satuan
             FROM barang_keluar bk
             JOIN barang b ON bk.barang_id = b.id
+            WHERE b.nama LIKE ?
+               OR b.kode LIKE ?
+               OR bk.tujuan LIKE ?
             ORDER BY bk.id DESC
-        `);
+        `, [keyword, keyword, keyword]);
+
+        return rows;
+    },
+
+    // Mempertahankan fungsi pencarian sebelumnya
+    async search(keyword) {
+        const [rows] = await db.execute(`
+            SELECT
+                bk.*,
+                b.nama AS nama_barang,
+                b.kode AS kode_barang,
+                b.satuan
+            FROM barang_keluar bk
+            JOIN barang b ON bk.barang_id = b.id
+            WHERE b.nama LIKE ?
+               OR b.kode LIKE ?
+               OR bk.tujuan LIKE ?
+            ORDER BY bk.id DESC
+        `, [keyword, keyword, keyword]);
 
         return rows;
     },
 
     // Mengambil daftar barang untuk dropdown
     async getBarang() {
-        const [rows] = await db.query(`
+        const [rows] = await db.execute(`
             SELECT id, kode, nama, stok, satuan
             FROM barang
             ORDER BY nama ASC
@@ -29,15 +52,16 @@ const Keluar = {
         return rows;
     },
 
-    // Menambahkan transaksi barang keluar dan mengurangi stok
-    async create(data) {
+    // Menambahkan transaksi dan mengurangi stok
+    async create(data, returnId = false) {
         const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
 
-            const [rows] = await connection.query(
-                `SELECT stok FROM barang WHERE id = ? FOR UPDATE`,
+            const [rows] = await connection.execute(
+                `SELECT stok FROM barang 
+                 WHERE id = ? FOR UPDATE`,
                 [data.barang_id]
             );
 
@@ -49,7 +73,7 @@ const Keluar = {
                 throw new Error('Stok barang tidak mencukupi.');
             }
 
-            await connection.query(
+            const [result] = await connection.execute(
                 `INSERT INTO barang_keluar
                 (barang_id, tanggal, jumlah, tujuan)
                 VALUES (?, ?, ?, ?)`,
@@ -61,13 +85,15 @@ const Keluar = {
                 ]
             );
 
-            await connection.query(
-                `UPDATE barang SET stok = stok - ? WHERE id = ?`,
+            await connection.execute(
+                `UPDATE barang SET stok = stok - ? 
+                 WHERE id = ?`,
                 [data.jumlah, data.barang_id]
             );
 
             await connection.commit();
-            return true;
+
+            return returnId ? result.insertId : true;
 
         } catch (error) {
             await connection.rollback();
@@ -80,7 +106,7 @@ const Keluar = {
 
     // Mengambil transaksi berdasarkan ID
     async getById(id) {
-        const [rows] = await db.query(
+        const [rows] = await db.execute(
             `SELECT * FROM barang_keluar WHERE id = ?`,
             [id]
         );
@@ -95,26 +121,31 @@ const Keluar = {
         try {
             await connection.beginTransaction();
 
-            const [oldRows] = await connection.query(
-                `SELECT * FROM barang_keluar WHERE id = ? FOR UPDATE`,
+            const [oldRows] = await connection.execute(
+                `SELECT * FROM barang_keluar
+                 WHERE id = ? FOR UPDATE`,
                 [id]
             );
 
             if (oldRows.length === 0) {
-                throw new Error('Data barang keluar tidak ditemukan.');
+                throw new Error(
+                    'Data barang keluar tidak ditemukan.'
+                );
             }
 
             const oldData = oldRows[0];
 
-            // Kembalikan stok dari transaksi lama
-            await connection.query(
-                `UPDATE barang SET stok = stok + ? WHERE id = ?`,
+            // Mengembalikan stok transaksi lama
+            await connection.execute(
+                `UPDATE barang SET stok = stok + ?
+                 WHERE id = ?`,
                 [oldData.jumlah, oldData.barang_id]
             );
 
-            // Periksa stok barang yang akan digunakan
-            const [barangRows] = await connection.query(
-                `SELECT stok FROM barang WHERE id = ? FOR UPDATE`,
+            // Memeriksa stok barang
+            const [barangRows] = await connection.execute(
+                `SELECT stok FROM barang
+                 WHERE id = ? FOR UPDATE`,
                 [data.barang_id]
             );
 
@@ -122,13 +153,20 @@ const Keluar = {
                 throw new Error('Barang tidak ditemukan.');
             }
 
-            if (Number(barangRows[0].stok) < Number(data.jumlah)) {
-                throw new Error('Stok barang tidak mencukupi.');
+            if (
+                Number(barangRows[0].stok) <
+                Number(data.jumlah)
+            ) {
+                throw new Error(
+                    'Stok barang tidak mencukupi.'
+                );
             }
 
-            await connection.query(
+            // Memperbarui transaksi
+            await connection.execute(
                 `UPDATE barang_keluar
-                SET barang_id = ?, tanggal = ?, jumlah = ?, tujuan = ?
+                SET barang_id = ?, tanggal = ?,
+                    jumlah = ?, tujuan = ?
                 WHERE id = ?`,
                 [
                     data.barang_id,
@@ -139,12 +177,15 @@ const Keluar = {
                 ]
             );
 
-            await connection.query(
-                `UPDATE barang SET stok = stok - ? WHERE id = ?`,
+            // Mengurangi stok sesuai transaksi baru
+            await connection.execute(
+                `UPDATE barang SET stok = stok - ?
+                 WHERE id = ?`,
                 [data.jumlah, data.barang_id]
             );
 
             await connection.commit();
+
             return true;
 
         } catch (error) {
@@ -163,28 +204,35 @@ const Keluar = {
         try {
             await connection.beginTransaction();
 
-            const [rows] = await connection.query(
-                `SELECT * FROM barang_keluar WHERE id = ? FOR UPDATE`,
+            const [rows] = await connection.execute(
+                `SELECT * FROM barang_keluar
+                 WHERE id = ? FOR UPDATE`,
                 [id]
             );
 
             if (rows.length === 0) {
-                throw new Error('Data barang keluar tidak ditemukan.');
+                throw new Error(
+                    'Data barang keluar tidak ditemukan.'
+                );
             }
 
             const data = rows[0];
 
-            await connection.query(
-                `UPDATE barang SET stok = stok + ? WHERE id = ?`,
+            // Mengembalikan stok barang
+            await connection.execute(
+                `UPDATE barang SET stok = stok + ?
+                 WHERE id = ?`,
                 [data.jumlah, data.barang_id]
             );
 
-            await connection.query(
+            // Menghapus transaksi
+            await connection.execute(
                 `DELETE FROM barang_keluar WHERE id = ?`,
                 [id]
             );
 
             await connection.commit();
+
             return true;
 
         } catch (error) {

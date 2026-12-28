@@ -37,6 +37,10 @@ app.use('/supplier', supplierRoutes);
 const keluarRoutes = require('./routes/keluarRoutes');
 app.use('/barang-keluar', keluarRoutes);
 
+// API Barang Keluar
+const keluarApiRoutes = require('./routes/keluarApiRoutes');
+app.use('/api/barang-keluar', keluarApiRoutes);
+
 // ==============================
 // DASHBOARD
 // ==============================
