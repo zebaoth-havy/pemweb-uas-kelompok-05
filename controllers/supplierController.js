@@ -141,4 +141,3 @@ module.exports = {
     editForm,
     update,
     destroy
-};

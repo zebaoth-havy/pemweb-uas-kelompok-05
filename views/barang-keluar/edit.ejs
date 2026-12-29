@@ -1,81 +1,140 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/barang-keluar.css">
+  <script src="/js/barang-keluar.js" defer></script>
 </head>
+
 <body>
+  <main class="page-content bk-page">
 
-  <!-- UPDATE: Form edit berdasarkan ID transaksi -->
-  <h1>Edit Barang Keluar</h1>
+    <header class="page-heading">
+      <div>
+        <h1>Edit Barang Keluar</h1>
+        <p>Perubahan data transaksi pengeluaran barang.</p>
+      </div>
 
-  <form
-    action="/barang-keluar/<%= transaksi.id %>/edit"
-    method="POST"
-  >
+      <a class="btn btn-secondary" href="/barang-keluar">
+        Kembali
+      </a>
+    </header>
 
-    <!-- Dropdown barang dengan data sebelumnya terpilih -->
-    <label for="barang_id">Nama Barang</label>
-    <select id="barang_id" name="barang_id" required>
-      <% barang.forEach((item) => { %>
-        <option
-          value="<%= item.id %>"
-          <%= item.id == transaksi.barang_id ? "selected" : "" %>
-        >
-          <%= item.nama %> (Stok: <%= item.stok %>)
-        </option>
-      <% }) %>
-    </select>
+    <section class="content-card form-card">
 
-    <br><br>
+      <%
+        const rawDate = transaksi.tanggal;
 
-    <!-- Menampilkan tanggal transaksi sebelumnya -->
-    <label for="tanggal">Tanggal Keluar</label>
-    <input
-      type="date"
-      id="tanggal"
-      name="tanggal"
-      value="<%= transaksi.tanggal %>"
-      required
-    >
+        const dateValue =
+          rawDate instanceof Date && !Number.isNaN(rawDate.getTime())
+            ? [
+                rawDate.getFullYear(),
+                String(rawDate.getMonth() + 1).padStart(2, "0"),
+                String(rawDate.getDate()).padStart(2, "0")
+              ].join("-")
+            : (typeof rawDate === "string" ? rawDate.slice(0, 10) : "");
+      %>
 
-    <br><br>
+      <form
+        action="/barang-keluar/<%= transaksi.id %>/edit"
+        method="POST"
+        class="bk-validation-form"
+      >
 
-    <!-- Menampilkan jumlah transaksi sebelumnya -->
-    <label for="jumlah">Jumlah Keluar</label>
-    <input
-      type="number"
-      id="jumlah"
-      name="jumlah"
-      min="1"
-      step="1"
-      value="<%= transaksi.jumlah %>"
-      required
-    >
+        <div class="form-grid">
 
-    <br><br>
+          <!-- Nama Barang -->
+          <div class="form-group">
 
-    <!-- Menampilkan tujuan transaksi sebelumnya -->
-    <label for="tujuan">Tujuan Pengeluaran</label>
-    <input
-      type="text"
-      id="tujuan"
-      name="tujuan"
-      maxlength="255"
-      value="<%= transaksi.tujuan %>"
-      required
-    >
+            <label for="barang_id">Nama Barang</label>
 
-    <br><br>
+            <select id="barang_id" name="barang_id" required>
 
-    <!-- Menyimpan perubahan transaksi -->
-    <button type="submit">Update</button>
+              <% barang.forEach((item) => { %>
 
-    <a href="/barang-keluar">Batal</a>
-  </form>
+                <option
+                  value="<%= item.id %>"
+                  <%= item.id == transaksi.barang_id ? "selected" : "" %>
+                >
+                  <%= item.nama %> (Stok: <%= item.stok %>)
+                </option>
 
+              <% }) %>
+
+            </select>
+
+          </div>
+
+          <!-- Tanggal Keluar -->
+          <div class="form-group">
+
+            <label for="tanggal">Tanggal Keluar</label>
+
+            <input
+              type="date"
+              id="tanggal"
+              name="tanggal"
+              value="<%= dateValue %>"
+              required
+            >
+
+          </div>
+
+          <!-- Jumlah Keluar -->
+          <div class="form-group">
+
+            <label for="jumlah">Jumlah Keluar</label>
+
+            <input
+              type="number"
+              id="jumlah"
+              name="jumlah"
+              min="1"
+              step="1"
+              value="<%= transaksi.jumlah %>"
+              required
+            >
+
+          </div>
+
+          <!-- Tujuan Pengeluaran -->
+          <div class="form-group">
+
+            <label for="tujuan">Tujuan Pengeluaran</label>
+
+            <input
+              type="text"
+              id="tujuan"
+              name="tujuan"
+              maxlength="255"
+              value="<%= transaksi.tujuan %>"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <a class="btn btn-secondary" href="/barang-keluar">
+            Batal
+          </a>
+
+          <button type="submit" class="btn btn-primary">
+            Update
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
 </body>
 </html>

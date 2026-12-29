@@ -1,0 +1,173 @@
+/* ======================================
+   STYLE MODUL BARANG KELUAR
+   ====================================== */
+
+.bk-page {
+    max-width: 1100px;
+}
+
+
+/* ======================================
+   1. LIVE SEARCH
+   ====================================== */
+
+.bk-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.bk-toolbar .form-group {
+    width: min(100%, 380px);
+}
+
+.bk-toolbar .count-badge {
+    flex-shrink: 0;
+}
+
+.bk-hidden,
+.bk-page [hidden],
+.bk-modal[hidden] {
+    display: none !important;
+}
+
+
+/* ======================================
+   2. CUSTOM MODAL
+   ====================================== */
+
+.bk-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 60, 51, 0.58);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+}
+
+.bk-modal.is-open {
+    display: flex;
+}
+
+.bk-modal-content {
+    background: var(--white, #ffffff);
+    color: var(--text, #26352f);
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+.bk-modal-content h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.bk-modal-content p {
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.bk-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.bk-danger {
+    background: var(--red, #c65353);
+    color: white;
+}
+
+.bk-danger:hover {
+    background: #ab4141;
+}
+
+.bk-danger:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+
+/* ======================================
+   3. INDIKATOR VALIDASI FORM
+   ====================================== */
+
+.bk-validation-form .bk-valid {
+    border: 2px solid var(--green, #39866b) !important;
+}
+
+.bk-validation-form .bk-invalid {
+    border: 2px solid var(--red, #c65353) !important;
+}
+
+.bk-validation-form .bk-feedback {
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.bk-feedback.success {
+    color: var(--green, #39866b);
+}
+
+.bk-feedback.error {
+    color: var(--red, #c65353);
+}
+
+
+/* ======================================
+   4. TOAST NOTIFICATION
+   ====================================== */
+
+.bk-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    max-width: 85vw;
+    padding: 14px 20px;
+    border-radius: 8px;
+    color: white;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(15px);
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 1100;
+}
+
+.bk-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.bk-toast.success {
+    background: var(--primary, #245b4c);
+}
+
+.bk-toast.error {
+    background: var(--red, #c65353);
+}
+
+
+/* ======================================
+   5. RESPONSIVE DESIGN
+   ====================================== */
+
+@media (max-width: 700px) {
+
+    .bk-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bk-toolbar .count-badge {
+        align-self: flex-start;
+    }
+
+}
