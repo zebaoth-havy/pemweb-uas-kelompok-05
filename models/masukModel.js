@@ -1,18 +1,38 @@
+
 const { db } = require('../config/db');
 
 const Masuk = {
-    // Mengambil semua data barang masuk
-    async getAll() {
-        const [rows] = await db.query(`
-            SELECT 
+    // Mengambil semua data barang masuk dan mendukung pencarian
+    async getAll(keyword = '') {
+        let query = `
+            SELECT
                 bm.*,
                 b.nama AS nama_barang,
                 b.kode AS kode_barang,
                 b.satuan
             FROM barang_masuk bm
             JOIN barang b ON bm.barang_id = b.id
-            ORDER BY bm.id DESC
-        `);
+        `;
+
+        const params = [];
+
+        if (keyword) {
+            query += `
+                WHERE
+                    b.kode LIKE ?
+                    OR b.nama LIKE ?
+                    OR bm.keterangan LIKE ?
+                    OR bm.tanggal LIKE ?
+            `;
+
+            const search = `%${keyword}%`;
+
+            params.push(search, search, search, search);
+        }
+
+        query += ` ORDER BY bm.id DESC`;
+
+        const [rows] = await db.query(query, params);
 
         return rows;
     },
@@ -35,7 +55,7 @@ const Masuk = {
         try {
             await connection.beginTransaction();
 
-            await connection.query(
+            const [result] = await connection.query(
                 `INSERT INTO barang_masuk
                 (barang_id, tanggal, jumlah, keterangan)
                 VALUES (?, ?, ?, ?)`,
@@ -53,7 +73,8 @@ const Masuk = {
             );
 
             await connection.commit();
-            return true;
+
+            return result.insertId;
 
         } catch (error) {
             await connection.rollback();
@@ -116,6 +137,7 @@ const Masuk = {
             );
 
             await connection.commit();
+
             return true;
 
         } catch (error) {
@@ -156,6 +178,7 @@ const Masuk = {
             );
 
             await connection.commit();
+
             return true;
 
         } catch (error) {

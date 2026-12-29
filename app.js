@@ -28,7 +28,8 @@ app.use('/barang', barangRoutes);
 // Barang Masuk
 const masukRoutes = require('./routes/masukRoutes');
 app.use('/barang-masuk', masukRoutes);
-
+const apiMasukRoutes = require('./routes/apiMasukRoutes');
+app.use('/api/barang-masuk', apiMasukRoutes);
 // Supplier
 const supplierRoutes = require('./routes/supplierRoutes');
 app.use('/supplier', supplierRoutes);
